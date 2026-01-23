@@ -5,7 +5,7 @@ class CalculatorController extends GetxController {
   var expression = ''.obs;
   var result = '0'.obs;
 
-  /// ⭐ ADD THIS (UI साठी)
+  /// ⭐ UI operator highlight
   var selectedOperator = ''.obs;
 
   int? _first;
@@ -42,16 +42,21 @@ class CalculatorController extends GetxController {
     _first = int.parse(expression.value);
     _operator = op;
 
-    /// ⭐ UI highlight साठी
-    selectedOperator.value = op;
+    /// ⭐ operator visible on screen
+    expression.value = '${_first!}$op';
 
-    expression.value = '';
+    /// ⭐ highlight operator button
+    selectedOperator.value = op;
   }
 
   void _calculate() {
-    if (_first == null || _operator == null || expression.value.isEmpty) return;
+    if (_first == null || _operator == null) return;
 
-    final second = int.parse(expression.value);
+    /// ⭐ extract second number correctly
+    final parts = expression.value.split(_operator!);
+    if (parts.length != 2 || parts[1].isEmpty) return;
+
+    final second = int.parse(parts[1]);
     int res = 0;
 
     switch (_operator) {
@@ -76,12 +81,11 @@ class CalculatorController extends GetxController {
       Get.toNamed('/hidden');
     }
 
-    /// ⭐ reset operator highlight
-    selectedOperator.value = '';
-
+    /// reset
     expression.value = '';
     _first = null;
     _operator = null;
+    selectedOperator.value = '';
   }
 
   void _clear() {
@@ -89,8 +93,6 @@ class CalculatorController extends GetxController {
     result.value = '0';
     _first = null;
     _operator = null;
-
-    /// ⭐ reset highlight
     selectedOperator.value = '';
   }
 
